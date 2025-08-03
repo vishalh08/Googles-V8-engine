@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+   
+  <head>
+       
+    <meta charset="UTF-8" />
+       
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+       
+    <title>Google's V8 Engine Architecture</title>
+       
+    <link
+      rel="stylesheet"
+      href="styles.css"
+    />
+     
+  </head>
+   
+  <body>
+       
+    <h1>Google's V8 Engine Architecture</h1>
+       
+    <div
+      class="diagram"
+      id="diagram"
+    >
+            <svg id="lineCanvas"></svg>
+
+           
+      <!-- MAIN VERTICAL FLOW (center column, evenly spaced) -->
+           
+      <div
+        class="node main source"
+        data-info="<h2>Source Code</h2>
+<p>The original JavaScript or ECMAScript source text provided to the V8 engine. This input includes scripts, modules, and inline code executed in the runtime environment. It serves as the starting point for the entire compilation and execution process within V8.</p>"
+      >
+                Source Code      
+      </div>
+           
+      <div
+        class="node main scanner"
+        data-info="<h2>Scanner (Lexer)</h2>
+<p>The scanner performs lexical analysis, reading the raw source text and tokenizing it into meaningful tokens such as keywords, identifiers, literals, and operators. It respects ECMAScript lexical grammar, handling intricacies like Unicode characters, escape sequences, and Automatic Semicolon Insertion (ASI). The token stream produced is the input for the parser.</p>"
+      >
+                Scanner      
+      </div>
+           
+      <div
+        class="node main parser"
+        data-info="<h2>Parser</h2>
+<p>The parser consumes the token stream produced by the scanner and constructs the Abstract Syntax Tree (AST), representing the syntactic structure of the program. It employs recursive descent parsing methods, handles JavaScript’s complex syntax and grammar rules, supports error recovery mechanisms, and uses lazy parsing optimizations to improve startup times.</p>"
+      >
+                Parser      
+      </div>
+           
+      <div
+        class="node main ast"
+        data-info="<h2>AST</h2>
+<p>The Abstract Syntax Tree is a hierarchical representation of the JavaScript program’s structure, including declarations, expressions, statements, and control flow constructs. This standardized tree serves as the foundation for semantic analysis and subsequent code generation.</p>"
+      >
+                AST      
+      </div>
+           
+      <div
+        class="node main ignition"
+        data-info="<h2>Ignition</h2>
+<p>Ignition is V8’s register-based bytecode interpreter. It compiles the AST to a compact set of bytecode instructions and executes them immediately for fast startup performance. Ignition simultaneously collects detailed runtime feedback about value types and function hotness to aid in later optimizing compilation phases.</p>"
+      >
+                Ignition      
+      </div>
+           
+      <div
+        class="node main profiler"
+        data-info="<h2>Profiler</h2>
+<p>The runtime profiler monitors execution behavior, tracking how often functions are called and collecting detailed type feedback, inline cache states, and polymorphic transitions. This statistical data is crucial for guiding the optimizing compiler about which code regions to optimize.</p>"
+      >
+                Profiler      
+      </div>
+           
+      <div
+        class="node main feedback"
+        data-info="<h2>Feedback Vector</h2>
+<p>A specialized data structure that accumulates runtime type information, inline cache states, and callsite profiling data. The feedback vector feeds this runtime knowledge into the optimizing compiler to tailor code specialization and inlining decisions.</p>"
+      >
+                Feedback Vector      
+      </div>
+           
+      <div
+        class="node main turbofan"
+        data-info="<h2>TurboFan</h2>
+<p>TurboFan is V8's optimizing JIT compiler. It uses profiling data and the feedback vector to compile hot JavaScript functions to highly optimized native machine code. Its optimizations include inlining, type specialization based on observed types, constant folding, dead code elimination, and more, all performed via a graph-based intermediate representation known as the Sea Of Nodes.</p>"
+      >
+                TurboFan      
+      </div>
+           
+      <div
+        class="node main machinecode"
+        data-info="<h2>Machine Code</h2>
+<p>The output of TurboFan is native machine code that runs directly on the CPU, delivering near-native performance. This code contains guards to detect violations of assumptions (e.g., type changes) at runtime, which can trigger deoptimization to ensure correctness.</p>"
+      >
+                Machine Code      
+      </div>
+           
+      <div
+        class="node main gc"
+        data-info="<h2>GC</h2>
+<p>The garbage collector automates memory management by reclaiming unreachable objects. It uses generational collection strategies, performing frequent scavenging collections in the young generation for short-lived objects, and mark-sweep or mark-compact collections in the old generation for long-lived objects—with concurrent and incremental phases to minimize pause durations.</p>"
+      >
+                GC      
+      </div>
+
+           
+      <!-- LEFT SUBNODES (odd steps) -->
+           
+      <div
+        class="node sub-left tok-keyword"
+        data-info="<h2>Keyword Token</h2>
+<p>Reserved JavaScript words such as <code>function</code>, <code>if</code>, and <code>return</code>. Keywords guide the parser to understand program structure and enforce syntactical rules.</p>"
+      >
+                Keyword      
+      </div>
+           
+      <div
+        class="node sub-left ast-var"
+        data-info="<h2>Var Decl</h2>
+<p>AST nodes representing variable declarations. These bind variable names to values in the current lexical scope, influencing closure formation and lifetime.</p>"
+      >
+                Var Decl      
+      </div>
+           
+      <div
+        class="node sub-left ignition-bcgen"
+        data-info="<h2>Bytecode Gen</h2>
+<p>This component converts AST nodes into Ignition bytecode instructions—a compact, register-based instruction set executable by the Ignition interpreter.</p>"
+      >
+                BC Gen      
+      </div>
+           
+      <div
+        class="node sub-left icstate"
+        data-info="<h2>IC State</h2>
+<p>Inline cache states track polymorphism at property and call sites during execution. States such as uninitialized, monomorphic, polymorphic, and megamorphic inform the optimizing compiler of the stability or variability of types encountered.</p>"
+      >
+                IC State      
+      </div>
+           
+      <div
+        class="node sub-left turbofan-graph"
+        data-info="<h2>Graph IR</h2>
+<p>TurboFan constructs a Sea Of Nodes intermediate representation graph from Ignition bytecode and feedback data, enabling aggressive graph-based optimizations such as dead code elimination and code motion.</p>"
+      >
+                Graph IR      
+      </div>
+           
+      <div
+        class="node sub-left gc-young"
+        data-info="<h2>YoungGen</h2>
+<p>The young generation heap space stores newly created objects, which are expected to be short-lived. It is collected frequently via the scavenge copying collector optimized for speed.</p>"
+      >
+                YoungGen      
+      </div>
+
+           
+      <!-- RIGHT SUBNODES (even steps) -->
+           
+      <div
+        class="node sub-right tok-literal"
+        data-info="<h2>Literal Token</h2>
+<p>Tokens representing constant values in source code—numbers, strings, booleans, null, and undefined—used directly during program execution.</p>"
+      >
+                Literal      
+      </div>
+           
+      <div
+        class="node sub-right ast-loop"
+        data-info="<h2>Control Flow</h2>
+<p>AST nodes representing control flow constructs such as loops (<code>for</code>, <code>while</code>) and conditional branching (<code>if/else</code>), guiding program execution paths.</p>"
+      >
+                Control Flow      
+      </div>
+           
+      <div
+        class="node sub-right ignition-bcinterp"
+        data-info="<h2>Bytecode Interp</h2>
+<p>The interpreter engine that executes Ignition bytecode instruction streams, updating internal interpreter state and managing inline cache information at runtime.</p>"
+      >
+                BC Interp      
+      </div>
+           
+      <div
+        class="node sub-right ic-hot"
+        data-info="<h2>IC Hot</h2>
+<p>Detects frequently executed inline cache sites (“hot” caches), triggering just-in-time compilation of those code paths for optimized execution.</p>"
+      >
+                IC Hot      
+      </div>
+           
+      <div
+        class="node sub-right opt-inlining"
+        data-info="<h2>Inlining</h2>
+<p>A compiler optimization that substitutes small function calls inline at call sites, reducing call overhead and improving code locality, especially inside hot loops.</p>"
+      >
+                Inlining      
+      </div>
+           
+      <div
+        class="node sub-right gc-old"
+        data-info="<h2>OldGen</h2>
+<p>The old generation heap space contains objects that have survived multiple garbage collection cycles, collected less frequently via mark-sweep or mark-compact algorithms to balance memory management and performance.</p>"
+      >
+                OldGen      
+      </div>
+
+           
+      <!-- FAR SIDES: AUX/EXCEPTION -->
+           
+      <div
+        class="node aux deoptimizer"
+        data-info="<h2>Deoptimizer</h2>
+<p>Responsible for transitioning execution from optimized machine code back to the Ignition interpreter when the assumptions used to generate optimized code fail at runtime. It reconstructs the interpreter state precisely to maintain JavaScript semantics.</p>"
+      >
+                Deoptimizer      
+      </div>
+           
+      <div
+        class="node aux osr"
+        data-info="<h2>OSR</h2>
+<p>On-Stack Replacement enables the V8 engine to switch a running function’s stack frame from Ignition interpreter execution to TurboFan optimized machine code mid-function, typically inside hot loops, without restarting execution.</p>"
+      >
+                OSR      
+      </div>
+         
+    </div>
+       
+    <div id="info">
+           
+      <h2>Component Info</h2>
+           
+      <p>Hover or click any box for detail.</p>
+         
+    </div>
+       
+    <script src="main.js"></script>
+     
+  </body>
+</html>
